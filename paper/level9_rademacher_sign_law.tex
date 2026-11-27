@@ -1,0 +1,381 @@
+\documentclass[11pt]{amsart}
+
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\numberwithin{equation}{section}
+\predisplaypenalty=0
+\widowpenalty=500
+\clubpenalty=500
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\e}{\mathrm{e}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\inv}[1]{\overline{#1}}
+
+\title[A period-nine sign law for a generalized eta Hauptmodul]{Rademacher expansions and a period-nine sign law\\ for a generalized eta Hauptmodul}
+
+\author{}
+
+\subjclass[2020]{Primary 11F03; Secondary 11F30, 11L05, 11P55}
+\keywords{generalized Dedekind eta function, Hauptmodul, Rademacher series, Kloosterman sum, sign pattern}
+
+\begin{document}
+
+\begin{abstract}
+We study the coefficients $a(n)$ of
+\[
+T=q^{-1}\frac{(q^2,q^4,q^5,q^7;q^9)_\infty}{(q,q^8;q^9)_\infty^2}=q^{-1}+2+\sum_{n\ge1}a(n)q^n,
+\]
+which is OEIS sequence A245421. The function $T$ is a modular function for the congruence group $\Gamma_1(9)$ with a single simple pole. We write down an exact convergent formula for $a(n)$ of Rademacher type, whose terms involve Kloosterman sums restricted to $d\equiv\pm1\pmod9$. The first term of the formula is $\cos(2\pi(n-1)/9)$ times an explicit Bessel function. Using only the classical Weil bound, we show with explicit constants that all the remaining terms together are smaller than the first term once $n\ge324$, and we check the first $323$ coefficients exactly. As a result, every coefficient has the sign of this cosine: $a(n)>0$ when $n\equiv0,1,2,3,8\pmod9$, and $a(n)<0$ when $n\equiv4,5,6,7\pmod9$. In particular, no coefficient vanishes.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{The function and its coefficients}
+Throughout, $q$ is a complex number with $|q|<1$, and we write
+\[
+(a;q)_\infty=\prod_{j\ge0}(1-aq^j),\qquad (a_1,\dots,a_r;q)_\infty=\prod_{i=1}^r(a_i;q)_\infty .
+\]
+Let $\mathbb H=\{\tau\in\mathbb C:\operatorname{Im}\tau>0\}$ be the upper half-plane and $q=e^{2\pi i\tau}$. We study
+\begin{equation}\label{eq:T}
+T(\tau)=q^{-1}\frac{(q^2,q^4,q^5,q^7;q^9)_\infty}{(q,q^8;q^9)_\infty^{2}}
+=q^{-1}+2+\sum_{n\ge1}a(n)q^n .
+\end{equation}
+The first coefficients are
+\[
+a(1),a(2),\dots=2,\ 2,\ 1,\ -1,\ -2,\ -3,\ -2,\ 1,\ 4,\ 6,\ 5,\ 1,\ -5,\ -11,\ -12,\ -7,\ 3,\ 15,\ 22,\ \dots
+\]
+The whole sequence $1,2,a(1),a(2),\dots$ is entry A245421 of the OEIS~\cite{OEIS}, with offset $-1$. Already in this short list the signs follow the period-nine pattern $+\,+\,+\,-\,-\,-\,-\,+\,+$, starting at $n=1$. This paper explains that pattern and proves that it holds for every $n\ge1$.
+
+\subsection{Modular background}
+The group $\SL_2(\Z)$ of integer $2\times2$ matrices of determinant $1$ acts on $\mathbb H$ by $\gamma\tau=(a\tau+b)/(c\tau+d)$ for $\gamma=\left(\begin{smallmatrix}a&b\\c&d\end{smallmatrix}\right)$. We use the congruence subgroup
+\[
+\Gamma_1(9)=\Bigl\{\begin{pmatrix}a&b\\c&d\end{pmatrix}\in\SL_2(\Z):\ c\equiv0,\ a\equiv d\equiv1\pmod{9}\Bigr\}.
+\]
+A \emph{modular function} for a subgroup $\Gamma$ of finite index in $\SL_2(\Z)$ is a meromorphic function $f$ on $\mathbb H$ with $f(\gamma\tau)=f(\tau)$ for all $\gamma\in\Gamma$ that has at worst poles at the cusps. The \emph{cusps} are the points of $\mathbb Q\cup\{\infty\}$, taken up to the action of $\Gamma$. Adding them to the quotient $\Gamma\backslash\mathbb H$ gives a compact Riemann surface $X(\Gamma)$. If $X(\Gamma)$ has genus zero, a modular function with exactly one pole, which is simple, is called a \emph{Hauptmodul}; it takes every value exactly once on $X(\Gamma)$, and every modular function for $\Gamma$ is a rational function of it.
+
+The function $T$ is a quotient of \emph{generalized Dedekind eta functions} in the sense of Yang~\cite{Yang}, and Yang's transformation formulas show that it is a Hauptmodul for $\Gamma_1(9)$; it is number~11 in his table of such Hauptmoduln~\cite[Table~1]{Yang}. Hence $T$ is holomorphic on $\mathbb H$ and at every cusp other than $\infty$, and its only pole is the simple pole $q^{-1}$ at $\infty$. (The script \texttt{check\_modularity.py} described in Appendix~\ref{app:code} confirms both facts numerically.)
+
+\subsection{Results}
+For real $x$ put $\e(x)=e^{2\pi ix}$. For a positive integer $c$ and an integer $d$ coprime to $c$, let $\inv d$ denote an inverse of $d$ modulo $c$. For $9\mid c$ and $n\in\Z$ define the \emph{restricted Kloosterman sum}
+\begin{equation}\label{eq:K9}
+K_9(n;c)=\sum_{\substack{d\bmod c\\ \gcd(d,c)=1\\ d\equiv\pm1\ (\mathrm{mod}\ 9)}}\e\!\left(\frac{nd-\inv d}{c}\right).
+\end{equation}
+Replacing $d$ by $-d$ shows that $K_9(n;c)$ is real. Let $I_1$ be the modified Bessel function of the first kind of order one,
+\begin{equation}\label{eq:I1}
+I_1(x)=\sum_{j\ge0}\frac{1}{j!\,(j+1)!}\Bigl(\frac x2\Bigr)^{2j+1}.
+\end{equation}
+
+\begin{theorem}\label{thm:exact}
+For every $n\ge1$,
+\begin{equation}\label{eq:exact}
+a(n)=\frac{2\pi}{\sqrt n}\sum_{\substack{c\ge1\\9\mid c}}\frac{K_9(n;c)}{c}\,I_1\!\left(\frac{4\pi\sqrt n}{c}\right),
+\end{equation}
+and the series converges absolutely.
+\end{theorem}
+
+The first term is completely explicit. For $c=9$ the admissible $d$ are $1$ and $8$, both equal to their own inverses modulo $9$, so
+\begin{equation}\label{eq:K9first}
+K_9(n;9)=\e\!\left(\frac{n-1}{9}\right)+\e\!\left(\frac{8(n-1)}{9}\right)=2\cos\frac{2\pi(n-1)}{9}.
+\end{equation}
+This cosine is never zero: $2\pi k/9$ is never an odd multiple of $\pi/2$. Its sign is positive exactly when $(n-1)\bmod 9\in\{0,1,2,7,8\}$, that is, when $n\equiv0,1,2,3,8\pmod 9$. Bounding all the other terms gives an asymptotic formula.
+
+\begin{corollary}\label{cor:asymp}
+As $n\to\infty$,
+\begin{equation}\label{eq:asymp}
+a(n)=\frac{\sqrt2}{3}\cos\!\Bigl(\frac{2\pi(n-1)}{9}\Bigr)n^{-3/4}e^{4\pi\sqrt n/9}
+\Bigl(1-\frac{27}{32\pi\sqrt n}-\frac{1215}{2048\pi^2n}+O\bigl(n^{-3/2}\bigr)\Bigr)+O\bigl(e^{2\pi\sqrt n/9}\bigr).
+\end{equation}
+\end{corollary}
+
+Our main result is that the cosine decides the sign of \emph{every} coefficient, not just the sign of the large ones.
+
+\begin{theorem}\label{thm:signs}
+For every $n\ge1$, $a(n)\ne0$ and
+\[
+\sgn a(n)=\sgn\cos\Bigl(\frac{2\pi(n-1)}{9}\Bigr).
+\]
+Equivalently, for all $m\ge0$ and $r\in\{0,1,\dots,8\}$ with $9m+r\ge1$,
+\[
+a(9m+r)>0\quad(r=0,1,2,3,8),\qquad a(9m+r)<0\quad(r=4,5,6,7).
+\]
+\end{theorem}
+
+\subsection{Method and relation to other work}
+Rademacher's refinement of the circle method of Hardy and Ramanujan gives exact convergent series for the coefficients of modular functions. Zuckerman~\cite{Zuckerman} extended such formulas to subgroups of finite index in $\SL_2(\Z)$, and Niebur's Poincaré series~\cite{Niebur} give a convenient framework for them. So the \emph{existence} of a formula like~\eqref{eq:exact} is classical. What we add is an explicit form of it for this Hauptmodul, and its use to prove a sign law for all $n$.
+
+The proof of Theorem~\ref{thm:signs} has three steps. We isolate the term $c=9$, which carries the cosine. We bound all other terms with explicit constants, detecting the condition $d\equiv\pm1\pmod 9$ by additive characters so that only the classical Weil bound for ordinary Kloosterman sums is needed. Finally, we check the finitely many remaining coefficients exactly, from a recurrence that comes directly from the product~\eqref{eq:T}.
+
+Periodic sign patterns of infinite products have a long history; see, for example, Andrews~\cite{Andrews}, Chan and Yesilyurt~\cite{ChanYesilyurt}, Bringmann, Heim and Kane~\cite{BHK}, and the references there. We are not aware of an earlier proof of the sign law in Theorem~\ref{thm:signs}.
+
+\subsection*{Notation}
+$\tau(c)$ denotes the number of positive divisors of $c$; it should not be confused with the variable $\tau\in\mathbb H$. For integers $A,B$ and $c\ge1$, the classical Kloosterman sum is
+\[
+S(A,B;c)=\sum_{\substack{d\bmod c\\ \gcd(d,c)=1}}\e\!\left(\frac{Ad+B\inv d}{c}\right).
+\]
+
+\subsection*{Outline}
+Section~\ref{sec:exact} proves Theorem~\ref{thm:exact}. Section~\ref{sec:bound} bounds $K_9(n;c)$. Section~\ref{sec:tail} bounds the tail of~\eqref{eq:exact} and proves Corollary~\ref{cor:asymp}. Section~\ref{sec:signs} proves Theorem~\ref{thm:signs}. Section~\ref{sec:remarks} contains further remarks, and Appendix~\ref{app:code} describes the verification scripts.
+
+\section{The exact formula}\label{sec:exact}
+
+Let $\Gamma=\{\pm\gamma:\gamma\in\Gamma_1(9)\}$. Since $-I$ acts trivially on $\mathbb H$, $T$ is invariant under $\Gamma$. The subgroup of $\Gamma$ fixing $\infty$ is $\Gamma_\infty=\bigl\{\pm\left(\begin{smallmatrix}1&k\\0&1\end{smallmatrix}\right):k\in\Z\bigr\}$, so the cusp $\infty$ has width one and $q$ is the local variable there.
+
+\begin{lemma}\label{lem:cosets}
+The double cosets $\Gamma_\infty\gamma\Gamma_\infty$ with $\gamma=\left(\begin{smallmatrix}a&b\\c&d\end{smallmatrix}\right)\in\Gamma$ and $c>0$ correspond one-to-one to the pairs $(c,\ d\bmod c)$ with
+\begin{equation}\label{eq:cd}
+c>0,\qquad 9\mid c,\qquad \gcd(c,d)=1,\qquad d\equiv\pm1\pmod9 .
+\end{equation}
+For such $\gamma$, $a\equiv\inv d\pmod c$.
+\end{lemma}
+
+\begin{proof}
+Every element of $\Gamma$ is congruent modulo $9$ to $\varepsilon\left(\begin{smallmatrix}1&*\\0&1\end{smallmatrix}\right)$ with $\varepsilon=\pm1$, so its lower row satisfies~\eqref{eq:cd}; and $ad\equiv1\pmod c$ because $ad-bc=1$. Conversely, given $(c,d)$ as in~\eqref{eq:cd}, choose $a$ with $ad\equiv1\pmod c$ and set $b=(ad-1)/c$. Reducing $ad\equiv1$ modulo $9$ (which divides $c$) gives $a\equiv d\equiv\varepsilon\pmod9$ for the same sign $\varepsilon$, so the matrix lies in $\Gamma$. Multiplying $\gamma$ on the left by $\left(\begin{smallmatrix}1&k\\0&1\end{smallmatrix}\right)$ changes $a$ by a multiple of $c$, multiplying on the right changes $d$ by a multiple of $c$, and the sign in $\Gamma_\infty$ is fixed by requiring $c>0$. Hence the double coset determines and is determined by $c$ and $d\bmod c$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:exact}]
+Let $F$ be the weight-zero Niebur Poincaré series for $\Gamma$ with principal part $q^{-1}$ at $\infty$, taken at the special value $s=1$ of its spectral parameter~\cite{Niebur}. It is a $\Gamma$-invariant function on $\mathbb H$, bounded at every cusp other than $\infty$, whose expansion at $\infty$ is $q^{-1}$ plus a constant plus $\sum_{n\ge1}f(n)q^n$, where
+\begin{equation}\label{eq:niebur}
+f(n)=\frac{2\pi}{\sqrt n}\sum_{c>0}\frac{\mathcal K(n;c)}{c}\,I_1\!\left(\frac{4\pi\sqrt n}{c}\right),\qquad
+\mathcal K(n;c)=\sum_{\Gamma_\infty\gamma\Gamma_\infty}\e\!\left(\frac{nd-a}{c}\right),
+\end{equation}
+the inner sum running over the double cosets whose lower-left entry is $c$. This is the same coefficient formula that Zuckerman~\cite{Zuckerman} obtained by the circle method. In general $F$ is only harmonic, with a non-holomorphic part coming from cusp forms of weight two for $\Gamma$. Here $X(\Gamma)$ has genus zero, so there are no such cusp forms, and $F$ is a modular function. Then $T-F$ is a modular function for $\Gamma$ that is bounded at every cusp. A non-constant function on the compact surface $X(\Gamma)$ must have a pole, so $T-F$ is constant, and therefore $a(n)=f(n)$ for $n\ge1$. By Lemma~\ref{lem:cosets}, $\mathcal K(n;c)=0$ unless $9\mid c$; for $9\mid c$ the phase is $\e((nd-\inv d)/c)$ with $d$ running over the residues in~\eqref{eq:cd}, so $\mathcal K(n;c)=K_9(n;c)$. This proves~\eqref{eq:exact}. Absolute convergence follows from Lemma~\ref{lem:bound} and~\eqref{eq:I1upper} below, which show that the term for $c$ is $O_n\bigl(\tau(c)c^{-3/2}\bigr)$.
+\end{proof}
+
+\begin{remark}
+As a check on the normalization, truncating~\eqref{eq:exact} at $c\le2700$ reproduces the exact integers $a(n)$ to within $0.02$ for every $1\le n\le150$ (script \texttt{check\_rademacher.py}).
+\end{remark}
+
+\section{A bound for the restricted Kloosterman sums}\label{sec:bound}
+
+We use the classical Weil bound for Kloosterman sums: for all integers $A,B$ and $c\ge1$,
+\begin{equation}\label{eq:weil}
+|S(A,B;c)|\le\tau(c)\,\gcd(A,B,c)^{1/2}\,c^{1/2};
+\end{equation}
+see, for example, \cite[Corollary~11.12]{IK}.
+
+\begin{lemma}\label{lem:bound}
+For every $n\in\Z$ and every $c$ divisible by $9$,
+\[
+|K_9(n;c)|\le C\,\tau(c)\sqrt c,\qquad C=\frac49\Bigl(1+2\cos\frac\pi9\Bigr)=1.2797\ldots<1.28 .
+\]
+\end{lemma}
+
+\begin{proof}
+For $\varepsilon=\pm1$ we have $\mathbf 1_{d\equiv\varepsilon\,(9)}=\frac19\sum_{h=0}^{8}\e\bigl(h(d-\varepsilon)/9\bigr)$, and since $9\mid c$, $\e(hd/9)=\e\bigl((hc/9)\,d/c\bigr)$. Inserting this into~\eqref{eq:K9} and adding the two values of $\varepsilon$ gives
+\begin{equation}\label{eq:additive}
+K_9(n;c)=\frac29\sum_{h=0}^{8}\cos\Bigl(\frac{2\pi h}{9}\Bigr)\,S\Bigl(n+\frac{hc}{9},\,-1;\,c\Bigr).
+\end{equation}
+Each Kloosterman sum here has second argument $-1$, so the gcd in~\eqref{eq:weil} is $1$ and each sum has absolute value at most $\tau(c)\sqrt c$. Finally,
+\[
+\sum_{h=0}^8\Bigl|\cos\frac{2\pi h}{9}\Bigr|=1+2\Bigl(\cos\frac{2\pi}9+\cos\frac{4\pi}9+\frac12+\cos\frac{\pi}9\Bigr)=2+4\cos\frac\pi9,
+\]
+using $\cos\frac{2\pi}{9}+\cos\frac{4\pi}{9}=2\cos\frac{\pi}{3}\cos\frac{\pi}{9}=\cos\frac\pi9$. This gives the constant $C$; and $C<1.28$ because $\cos(\pi/9)<0.94$.
+\end{proof}
+
+\section{The tail of the series and the asymptotic formula}\label{sec:tail}
+
+Two elementary facts about $I_1$ will be used. Comparing~\eqref{eq:I1} term by term with $e^x=\sum_kx^k/k!$, and using $(2j)!\le4^jj!\,(j+1)!$, gives
+\begin{equation}\label{eq:I1upper}
+I_1(x)\le\frac x2\,e^x\qquad(x\ge0).
+\end{equation}
+The classical asymptotic expansion (see~\cite[\S10.40]{DLMF}) is
+\begin{equation}\label{eq:I1asymp}
+I_1(x)=\frac{e^x}{\sqrt{2\pi x}}\Bigl(1-\frac3{8x}-\frac{15}{128x^2}+O(x^{-3})\Bigr)\qquad(x\to\infty).
+\end{equation}
+
+Split~\eqref{eq:exact} into its first term and the rest. By~\eqref{eq:K9first},
+\begin{equation}\label{eq:ME}
+a(n)=M(n)+E(n),\qquad M(n)=\frac{4\pi}{9\sqrt n}\cos\Bigl(\frac{2\pi(n-1)}{9}\Bigr)I_1\Bigl(\frac{4\pi\sqrt n}{9}\Bigr),
+\end{equation}
+where $E(n)$ is the sum of the terms with $c\ge18$.
+
+\begin{proposition}\label{prop:tail}
+For every $n\ge1$, $|E(n)|<33\,e^{2\pi\sqrt n/9}$.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:bound} and~\eqref{eq:I1upper}, the term of~\eqref{eq:exact} for a given $c$ has absolute value at most
+\[
+\frac{2\pi}{\sqrt n}\cdot\frac{C\tau(c)\sqrt c}{c}\cdot\frac{2\pi\sqrt n}{c}\,e^{4\pi\sqrt n/c}=4\pi^2C\,\frac{\tau(c)}{c^{3/2}}\,e^{4\pi\sqrt n/c}.
+\]
+For $c\ge18$ the exponential is at most $e^{2\pi\sqrt n/9}$. Write $c=9m$ with $m\ge2$. The divisor function satisfies $\tau(xy)\le\tau(x)\tau(y)$, so $\tau(9m)\le3\tau(m)$; and $\sum_{m\ge1}\tau(m)m^{-s}=\zeta(s)^2$. Hence
+\[
+|E(n)|\le\frac{4\pi^2C\cdot3}{27}\sum_{m\ge2}\frac{\tau(m)}{m^{3/2}}\,e^{2\pi\sqrt n/9}=\frac{4\pi^2C}{9}\bigl(\zeta(3/2)^2-1\bigr)e^{2\pi\sqrt n/9}.
+\]
+With $\pi^2<9.87$, $C<1.28$ and $\zeta(3/2)=2.6123\ldots<2.62$, the constant is less than $32.93<33$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:asymp}]
+Put $x=4\pi\sqrt n/9$ in~\eqref{eq:I1asymp}. Then $\sqrt{2\pi x}=\frac{2\sqrt2\,\pi}{3}n^{1/4}$, so the factor in front of $M(n)$ becomes $\frac{4\pi}{9\sqrt n}\cdot\frac{3}{2\sqrt2\,\pi\,n^{1/4}}=\frac{\sqrt2}{3}n^{-3/4}$; moreover $3/(8x)=27/(32\pi\sqrt n)$ and $15/(128x^2)=1215/(2048\pi^2n)$. This gives the main term of~\eqref{eq:asymp}, and Proposition~\ref{prop:tail} gives the error term.
+\end{proof}
+
+\section{The sign law}\label{sec:signs}
+
+\subsection{The first term wins for \texorpdfstring{$n\ge324$}{n >= 324}}
+For $k=0,1,\dots,8$, the numbers $|\cos(2\pi k/9)|$ take the values $1$, $\cos(\pi/9)$, $\cos(2\pi/9)$, $\frac12$ and $\cos(4\pi/9)$, and the smallest of these is $\cos(4\pi/9)=\sin(\pi/18)$. Using $\sin x>x-x^3/6$ and $\pi>3.14$,
+\begin{equation}\label{eq:cosmin}
+\Bigl|\cos\Bigl(\frac{2\pi(n-1)}9\Bigr)\Bigr|\ge\sin\frac\pi{18}>\frac16\qquad(n\in\Z).
+\end{equation}
+For a lower bound on $I_1$ we use the integral representation (see~\cite[\S10.32]{DLMF})
+\begin{equation}\label{eq:I1int}
+I_1(x)=\frac x\pi\int_{-1}^1e^{xt}\sqrt{1-t^2}\,dt\qquad(x>0).
+\end{equation}
+Let $x\ge1$. Keep only $0\le t\le1$, substitute $t=1-u$, and keep only $0\le u\le1/x$. There $1-t^2=2u-u^2\ge u$, so
+\[
+I_1(x)\ge\frac{xe^x}{\pi}\int_0^{1/x}e^{-xu}\sqrt u\,du=\frac{e^x}{\pi\sqrt x}\int_0^1e^{-v}\sqrt v\,dv>\frac{e^x}{\pi\sqrt x}\cdot\frac1e\int_0^1\sqrt v\,dv=\frac{2}{3e}\cdot\frac{e^x}{\pi\sqrt x},
+\]
+and since $2/(3e)>2/9$,
+\begin{equation}\label{eq:I1lower}
+I_1(x)>\frac{2e^x}{9\pi\sqrt x}\qquad(x\ge1).
+\end{equation}
+Take $x=4\pi\sqrt n/9$, which is at least $1$ for all $n\ge1$; then $\sqrt x=\frac{2\sqrt\pi}{3}n^{1/4}$. By~\eqref{eq:ME},~\eqref{eq:cosmin} and~\eqref{eq:I1lower},
+\[
+|M(n)|>\frac{4\pi}{9\sqrt n}\cdot\frac16\cdot\frac{2\cdot3\,e^{4\pi\sqrt n/9}}{9\pi\cdot2\sqrt\pi\,n^{1/4}}=\frac{2}{81\sqrt\pi}\,n^{-3/4}e^{4\pi\sqrt n/9}>\frac1{72}\,n^{-3/4}e^{4\pi\sqrt n/9},
+\]
+where the last step uses $\pi<(16/9)^2$. By Proposition~\ref{prop:tail}, $|M(n)|>|E(n)|$ as soon as
+\begin{equation}\label{eq:dominance}
+e^{2\pi\sqrt n/9}>2376\,n^{3/4}\qquad(2376=72\cdot33).
+\end{equation}
+The logarithm of the left side minus that of the right side has derivative $\pi/(9\sqrt n)-3/(4n)$, which is positive for $n\ge5$. At $n=324=18^2$ the left side is $e^{4\pi}>e^{12.5}>2.718^{12}\cdot1.64>266{,}000$, while the right side is $2376\cdot18^{3/2}<2376\cdot18\cdot4.25<182{,}000$. Hence~\eqref{eq:dominance} holds for every $n\ge324$, and for these $n$
+\begin{equation}\label{eq:signlarge}
+a(n)\ne0\qquad\text{and}\qquad\sgn a(n)=\sgn M(n)=\sgn\cos\Bigl(\frac{2\pi(n-1)}9\Bigr).
+\end{equation}
+
+\subsection{The first 323 coefficients}
+For the remaining range we compute the coefficients exactly. Write
+\begin{equation}\label{eq:P}
+qT(q)=\sum_{r\ge0}p(r)q^r=\prod_{j\ge1}(1-q^j)^{\rho(j)},\qquad
+\rho(j)=\begin{cases}-2,& j\equiv\pm1\pmod9,\\ \phantom{-}1,& j\equiv\pm2,\pm4\pmod9,\\ \phantom{-}0,& j\equiv0,\pm3\pmod9,\end{cases}
+\end{equation}
+so that $a(n)=p(n+1)$. Taking the logarithmic derivative, $q\frac{d}{dq}\log\prod_j(1-q^j)^{\rho(j)}=\sum_{k\ge1}B(k)q^k$ with
+\[
+B(k)=-\sum_{d\mid k}d\,\rho(d),
+\]
+and comparing coefficients gives
+\begin{equation}\label{eq:recurrence}
+r\,p(r)=\sum_{k=1}^rB(k)\,p(r-k)\qquad(r\ge1),\qquad p(0)=1,
+\end{equation}
+which computes every $p(r)$ in integer arithmetic.
+
+\begin{lemma}\label{lem:finite}
+For $1\le n\le323$, $a(n)\ne0$ and $\sgn a(n)=\sgn\cos(2\pi(n-1)/9)$.
+\end{lemma}
+
+\begin{proof}
+This is a finite computation with~\eqref{eq:recurrence} in exact integer arithmetic (each division by $r$ is exact); see Appendix~\ref{app:code}. The accompanying script checks the statement up to $n=10{,}000$ and also checks the recurrence against a direct expansion of the product.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:signs}]
+For $n\ge324$ this is~\eqref{eq:signlarge}; for $1\le n\le323$ it is Lemma~\ref{lem:finite}. The equivalent form follows from the sign of the cosine described after~\eqref{eq:K9first}.
+\end{proof}
+
+\section{Remarks}\label{sec:remarks}
+
+\begin{remark}
+Formula~\eqref{eq:exact} is a concrete case of the classical Rademacher--Zuckerman theory. What is special to this Hauptmodul is the congruence restriction $d\equiv\pm1\pmod9$ in the Kloosterman sums. It produces the cosine in the first term~\eqref{eq:K9first}, and through~\eqref{eq:additive} it lets the tail be controlled by ordinary Kloosterman sums alone.
+\end{remark}
+
+\begin{remark}\label{rem:structure}
+The restricted sums have more structure than we needed. Let $\chi$ be the cubic Dirichlet character modulo $9$ with $\chi(2)=e^{2\pi i/3}$; its kernel is $\{\pm1\}$. Then $\mathbf 1_{d\equiv\pm1\,(9)}=\frac13\bigl(1+\chi(d)+\inv\chi(d)\bigr)$, which splits $K_9(n;c)$ into an ordinary Kloosterman sum and two Kloosterman sums twisted by $\chi$ and $\inv\chi$. Bounding the twisted sums directly would also work, but needs a Weil bound for twisted sums with explicit constants, which~\eqref{eq:additive} avoids. Moreover, if $c=9m$ with $3\nmid m$, the Chinese remainder theorem gives
+\[
+K_9(n;9m)=2\cos\Bigl(\frac{2\pi\,\inv m\,(n-1)}{9}\Bigr)\,S\bigl(-n\,\inv{81},\,1;\,m\bigr),
+\]
+where $\inv m$ is an inverse of $m$ modulo $9$ and $\inv{81}$ is an inverse of $81$ modulo $m$. So every such term again carries a cosine of period nine in $n$. Both identities are checked in \texttt{check\_kloosterman.py}.
+\end{remark}
+
+\begin{remark}
+The constants are far from sharp. Numerically $|E(n)|e^{-2\pi\sqrt n/9}$ stays below $0.4$ for $n\le4000$, and~\eqref{eq:dominance} already holds from $n=298$ on. Since the finite check is cheap, we have not tried to improve them.
+\end{remark}
+
+\begin{remark}
+The same analysis should apply to the other generalized eta Hauptmoduln in Yang's table~\cite{Yang}. Several of their coefficient sequences show periodic sign or vanishing patterns, and the corresponding restricted Kloosterman sums may explain them in a uniform way.
+\end{remark}
+
+\appendix
+\section{Verification scripts}\label{app:code}
+
+The repository
+\begin{center}\url{https://github.com/ramanujamath/level9-rademacher-sign-law}\end{center}
+contains Python scripts that check every computational statement in the paper. They need Python~3 with \texttt{numpy} and \texttt{scipy}; \texttt{python3 run\_all.py} runs them all in about fifteen seconds.
+\begin{itemize}[leftmargin=*]
+\item \texttt{check\_coefficients.py}: exact computation of $a(n)$ by~\eqref{eq:recurrence}, cross-checked against direct expansion of the product and against OEIS A245421; verifies Lemma~\ref{lem:finite} and Theorem~\ref{thm:signs} up to $n=10{,}000$.
+\item \texttt{check\_modularity.py}: numerically confirms that $T$ is invariant under sample elements of $\Gamma_1(9)$ (and not under elements with $d\equiv\pm2,\pm4\pmod9$), and that $T$ is bounded at every cusp $a/c$ with $c\in\{1,3\}$.
+\item \texttt{check\_kloosterman.py}: for every $c\le360$ divisible by $9$ and every residue $n$ modulo $c$, checks~\eqref{eq:K9first},~\eqref{eq:additive}, the Weil bound, Lemma~\ref{lem:bound}, and the identities of Remark~\ref{rem:structure}.
+\item \texttt{check\_rademacher.py}: compares the truncated series~\eqref{eq:exact} with the exact $a(n)$; checks~\eqref{eq:asymp}; and, in $90$-digit arithmetic, checks Proposition~\ref{prop:tail} and $|M(n)|>|E(n)|$ for $324\le n\le4000$.
+\item \texttt{check\_constants.py}: checks the numerical inequalities of Sections~\ref{sec:bound}--\ref{sec:signs}, the rational ones exactly.
+\end{itemize}
+The core of Lemma~\ref{lem:finite} is the following short program.
+\begin{verbatim}
+RHO = {0: 0, 1: -2, 2: 1, 3: 0, 4: 1, 5: 1, 6: 0, 7: 1, 8: -2}
+N = 325
+B = [0] * (N + 1)
+for k in range(1, N + 1):
+    B[k] = -sum(d * RHO[d % 9] for d in range(1, k + 1) if k % d == 0)
+p = [1] + [0] * N
+for r in range(1, N + 1):
+    s = sum(B[k] * p[r - k] for k in range(1, r + 1))
+    assert s % r == 0
+    p[r] = s // r
+
+for n in range(1, 324):                       # a(n) = p(n+1)
+    positive = n % 9 in (0, 1, 2, 3, 8)
+    assert p[n + 1] != 0 and (p[n + 1] > 0) == positive
+\end{verbatim}
+
+\section*{Sequences}
+Concerned with sequence A245421.
+
+\section*{Acknowledgments}
+The author used OpenAI's ChatGPT (GPT-5.6 Sol) as a research-assistance tool. It singled out the level-9 generalized eta Hauptmodul A245421 as a candidate for an explicit Rademacher expansion and proposed investigating its apparent period-nine sign pattern. It suggested the Rademacher--Niebur approach, the reduction of the congruence condition by a cubic character modulo~$9$, and the strategy of comparing the first Rademacher term with an effective tail bound followed by a finite exact check, and it assisted with literature searches. After the proof was developed, it rechecked the double-coset parametrization, the Kloosterman-sum reductions and estimates, the main-term and tail estimates, and the finite verification. Anthropic's Claude was used to revise the exposition, to audit the arguments and constants, and to write the verification scripts. The author independently checked the mathematical arguments, computations and references, and takes full responsibility for the results.
+
+\section*{Declarations}
+\noindent\textbf{Funding.} No funding was received for this work.\\
+\textbf{Data and code availability.} No data sets were used. The verification code is available at \url{https://github.com/ramanujamath/level9-rademacher-sign-law}.
+
+\begin{thebibliography}{99}
+
+\bibitem{Andrews}
+G.~E. Andrews, \emph{On a conjecture of Peter Borwein}, J. Symbolic Comput. \textbf{20} (1995), 487--501.
+
+\bibitem{BHK}
+K. Bringmann, B. Heim, and B. Kane, \emph{On a sign-change conjecture of Schlosser and Zhou}, J. Math. Anal. Appl. \textbf{548} (2025), no.~2, Paper No.~129339.
+
+\bibitem{ChanYesilyurt}
+S.~H. Chan and H. Yesilyurt, \emph{The periodicity of the signs of the coefficients of certain infinite products}, Pacific J. Math. \textbf{225} (2006), 13--32.
+
+\bibitem{DLMF}
+F.~W.~J. Olver, D.~W. Lozier, R.~F. Boisvert, and C.~W. Clark, eds., \emph{NIST Handbook of Mathematical Functions}, Cambridge University Press, 2010. Online version: \url{https://dlmf.nist.gov}.
+
+\bibitem{IK}
+H. Iwaniec and E. Kowalski, \emph{Analytic Number Theory}, American Mathematical Society Colloquium Publications, vol.~53, American Mathematical Society, Providence, RI, 2004.
+
+\bibitem{Niebur}
+D. Niebur, \emph{A class of nonanalytic automorphic functions}, Nagoya Math. J. \textbf{52} (1973), 133--145.
+
+\bibitem{OEIS}
+OEIS Foundation Inc., \emph{The On-Line Encyclopedia of Integer Sequences}, sequence A245421, \url{https://oeis.org/A245421}.
+
+\bibitem{Yang}
+Y. Yang, \emph{Transformation formulas for generalized Dedekind eta functions}, Bull. London Math. Soc. \textbf{36} (2004), no.~5, 671--682.
+
+\bibitem{Zuckerman}
+H.~S. Zuckerman, \emph{On the coefficients of certain modular forms belonging to subgroups of the modular group}, Trans. Amer. Math. Soc. \textbf{45} (1939), no.~2, 298--321.
+
+\end{thebibliography}
+
+\end{document}
